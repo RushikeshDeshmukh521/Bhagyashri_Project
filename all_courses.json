@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "title": "JEE 2025-26 Complete Course",
+    "thumbnail_url": "/uploads/jee-course.jpg"
+  },
+  {
+    "id": 2,
+    "title": "NEET 2025-26 Master Batch",
+    "thumbnail_url": "/uploads/neet-course.jpg"
+  },
+  {
+    "id": 3,
+    "title": "Class IX-X Foundation",
+    "thumbnail_url": "/uploads/foundation-course.jpg"
+  },
+  {
+    "id": 4,
+    "title": "Free JEE Crash Course",
+    "thumbnail_url": "/uploads/free-jee.jpg"
+  },
+  {
+    "id": 5,
+    "title": "Full Stack Web Development Bootcamp",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772826269639-54246436.jpg"
+  },
+  {
+    "id": 6,
+    "title": "Data Science and Machine Learning A-Z",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772826350467-791315922.jpg"
+  },
+  {
+    "id": 7,
+    "title": "Complete Digital Marketing Course",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772828874319-378105781.jpg"
+  },
+  {
+    "id": 8,
+    "title": "UI/UX Design Masterclass",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772828991647-501240462.jpg"
+  },
+  {
+    "id": 9,
+    "title": "AWS Cloud Computing Certification",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772828918317-40247616.jpg"
+  },
+  {
+    "id": 10,
+    "title": "Python for Beginners",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772828964887-685203696.jpg"
+  },
+  {
+    "id": 11,
+    "title": "Financial Analysis & Investment Banking",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772829017239-304202007.jpg"
+  },
+  {
+    "id": 12,
+    "title": "Cybersecurity Fundamentals",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772829031405-395988781.jpg"
+  },
+  {
+    "id": 13,
+    "title": "English Communication Skills",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772829048021-933297011.jpg"
+  },
+  {
+    "id": 14,
+    "title": "Introduction to Artificial Intelligence",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772829059240-122686813.jpg"
+  },
+  {
+    "id": 15,
+    "title": "Mobile App Development with Flutter",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772829075049-529119428.jpg"
+  },
+  {
+    "id": 16,
+    "title": "SQL Database Management",
+    "thumbnail_url": "/uploads/thumbnails/thumb-1772829092266-721780911.jpg"
+  }
+]

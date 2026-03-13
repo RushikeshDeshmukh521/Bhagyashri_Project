@@ -1,0 +1,710 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Details - Trimurti Computers</title>
+    <link rel="stylesheet" href="/css/styles.css?v=2">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        .course-detail-container {
+            max-width: 1280px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .back-nav {
+            margin-bottom: 1.5rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-gray);
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background: #1e1e2e;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .back-link:hover {
+            color: var(--primary-color);
+            transform: translateX(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .course-main {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .course-info {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .course-sidebar {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .batches-section,
+        .reviews-section {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+        }
+
+        .batch-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .review-card {
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+        }
+
+        .review-card:last-child {
+            border-bottom: none;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .stars {
+            color: #f59e0b;
+        }
+
+        /* Review Form Styles */
+        .review-form-container {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 0.25rem;
+            font-size: 1.5rem;
+        }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star-rating label:hover,
+        .star-rating label:hover~label,
+        .star-rating input:checked~label {
+            color: #f59e0b;
+        }
+
+        .review-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        @media (max-width: 768px) {
+            .course-main {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <a href="/" class="logo">Trimurti Computers</a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation">
+                <div class="hamburger-box">
+                    <div class="hamburger-inner"></div>
+                </div>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/">Home</a></li>
+                <li><a href="/courses.html">Courses</a></li>
+                <li><a href="/dashboard.html">My Learning</a></li>
+                <li><a href="/about.html">About</a></li>
+
+                <!-- Mobile Only Items -->
+                <li class="mobile-only auth-item"><a href="/login.html">Login</a></li>
+                <li class="mobile-only auth-item"><a href="/register.html">Sign Up</a></li>
+                <li class="mobile-only user-item" style="display: none;"><a href="/dashboard.html">Dashboard</a></li>
+                <li class="mobile-only user-item" style="display: none;"><a id="mobileLogoutBtn"
+                        style="cursor: pointer; color: #ef4444;">Logout</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div id="authButtons">
+                    <a href="/login.html" class="btn btn-outline">Login</a>
+                </div>
+                <div id="userMenu" style="display: none;">
+                    <a href="/dashboard.html" class="btn btn-outline">Dashboard</a>
+                    <button id="logoutBtn" class="btn btn-primary">Logout</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <script src="/js/header.js"></script>
+
+    <div class="course-detail-container">
+        <div class="back-nav">
+            <a href="/courses.html" class="back-link">
+                <span>←</span> Back to All Courses
+            </a>
+        </div>
+        <div id="courseContent">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = `${window.location.origin}/api`;
+        const urlParams = new URLSearchParams(window.location.search);
+        const courseId = urlParams.get('id');
+        let courseData = null;
+        let courseModules = [];
+
+        if (!courseId) {
+            window.location.href = '/';
+        }
+
+        // Check auth
+        const token = localStorage.getItem('token');
+        const authButtons = document.getElementById('authButtons');
+        const userMenu = document.getElementById('userMenu');
+        let userName = 'Student';
+
+        if (token) {
+            const userData = JSON.parse(localStorage.getItem('user') || '{}');
+            if (userData.full_name) {
+                userName = userData.full_name;
+            } else if (userData.name) {
+                userName = userData.name;
+            }
+
+            authButtons.style.display = 'none';
+            userMenu.style.display = 'flex';
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                localStorage.clear();
+                window.location.href = '/';
+            });
+        }
+
+        async function loadCourseDetails() {
+            try {
+                const response = await fetch(`${API_URL}/courses/${courseId}`);
+                const data = await response.json();
+                courseData = data;
+                displayCourseDetails(data);
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('courseContent').innerHTML = '<p>Failed to load course details</p>';
+            }
+        }
+
+        function displayCourseDetails(data) {
+            const { course, batches, reviews, avgRating } = data;
+
+            document.getElementById('courseContent').innerHTML = `
+        <div class="course-main">
+          <div class="course-info">
+            <div class="course-category">${course.category}</div>
+            <h1>${course.title}</h1>
+            <p>${course.description || 'No description available'}</p>
+            
+            <div style="margin-top: 1.5rem; display: flex; gap: 2rem; flex-wrap: wrap;">
+              <div style="background: var(--bg-gray); padding: 1rem; border-radius: 0.5rem; flex: 1; min-width: 200px;">
+                <strong>⏱️ Duration</strong>
+                <p style="margin-top: 0.5rem; color: var(--text-gray);">${course.duration || 'Flexible'}</p>
+              </div>
+              <div style="background: var(--bg-gray); padding: 1rem; border-radius: 0.5rem; flex: 1; min-width: 200px;">
+                <strong>📜 Certificate</strong>
+                <p style="margin-top: 0.5rem; color: var(--text-gray);">${course.certificate || 'Not Available'}</p>
+              </div>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+              <h3>Course Highlights</h3>
+              <ul style="margin-left: 1.5rem; margin-top: 1rem; line-height: 2;">
+                <li>Live Interactive Classes</li>
+                <li>Comprehensive Study Material (PDFs)</li>
+                <li>Expert Faculty</li>
+                <li>Regular Doubt Solving Sessions</li>
+                <li>Daily Practice Problems (DPPs)</li>
+              </ul>
+            </div>
+
+            <!-- New Certification Section -->
+            <div style="margin-top: 3rem; padding: 2rem; background: var(--bg-white); border-radius: 1rem; border: 1px solid var(--border-color); box-shadow: var(--shadow-md);">
+                <div style="display: flex; align-items: start; gap: 1.5rem;">
+                    <div style="font-size: 3rem; color: var(--pw-primary);">🎓</div>
+                    <div>
+                        <h3 style="color: var(--text-dark); margin-bottom: 0.5rem; font-size: 1.25rem;">Earn Your Certificate of Completion</h3>
+                        <p style="color: var(--text-gray); line-height: 1.6; margin-bottom: 1rem;">
+                            Validate your skills! Complete 100% of the course videos and pass the final assessment quiz to earn an official <strong>Trimurti Computers</strong> certificate. 
+                        </p>
+                        <ul style="color: var(--text-gray); margin-left: 1.5rem; line-height: 1.8;">
+                            <li>Shareable on LinkedIn & Resumes</li>
+                            <li>Downloadable PDF format</li>
+                            <li>Unique Credential ID for verification</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+          </div>
+
+          <div class="course-sidebar">
+            <img src="${course.thumbnail_url || '/uploads/default-course.jpg'}" style="width: 100%; border-radius: 0.5rem; margin-bottom: 1rem;">
+            <div style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">
+              ${course.is_free ? '<span style="color: #10b981;">FREE</span>' : '₹' + course.price}
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+              <span class="stars">${'⭐'.repeat(Math.round(avgRating))}</span>
+              <span style="color: var(--text-gray); margin-left: 0.5rem;">${avgRating} (${data.totalReviews} reviews)</span>
+            </div>
+            <div id="enrollmentSidebarArea">
+                ${batches.length > 0 ? `
+                  <select id="batchSelect" class="batch-select">
+                    <option value="">Select a batch</option>
+                    ${batches.map(b => `<option value="${b.id}">${b.batch_name} - ${b.year} (${b.language})</option>`).join('')}
+                  </select>
+                  <button id="enrollBtn" class="btn btn-primary" style="width: 100%;">Enroll Now</button>
+                ` : '<p style="color: var(--danger-color);">No batches available</p>'}
+            </div>
+          </div>
+        </div>
+
+        <div class="reviews-section">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2>Student Reviews</h2>
+          </div>
+          
+          <div id="reviewFormArea"></div>
+
+          <div id="reviewsList">
+            ${reviews.length > 0 ? reviews.map(r => `
+            <div class="review-card">
+              <div class="review-header">
+                <strong>${r.student_name}</strong>
+                <span class="stars">${'⭐'.repeat(r.rating)}</span>
+              </div>
+              <p style="color: var(--text-gray);">${r.review_text || 'No comment'}</p>
+              ${r.admin_reply ? `<div style="margin-top: 0.75rem; padding: 0.75rem; background: var(--bg-gray); border-radius: 0.5rem;"><strong>Admin:</strong> ${r.admin_reply}</div>` : ''}
+            </div>
+          `).join('') : '<p style="color: var(--text-gray);">No reviews yet. Be the first to review!</p>'}
+          </div>
+        </div>
+      `;
+
+            // Enroll button handler
+            const enrollBtn = document.getElementById('enrollBtn');
+            if (enrollBtn) {
+                enrollBtn.addEventListener('click', handleEnroll);
+            }
+
+            // After displaying, check if already enrolled
+            checkEnrollmentStatus(course.id);
+        }
+
+        async function checkEnrollmentStatus(courseIdToCheck) {
+            if (!token) return; // Not logged in
+
+            try {
+                const response = await fetch(`${API_URL}/enroll/my-batches`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const enrolledBatches = data.batches || [];
+
+                    // Check if any enrolled batch belongs to this course
+                    const isEnrolled = enrolledBatches.some(batch => batch.course_id == courseIdToCheck);
+
+                    if (isEnrolled) {
+                        renderEnrolledSidebar();
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking enrollment:', error);
+            }
+        }
+
+        async function renderEnrolledSidebar() {
+            const sidebarArea = document.getElementById('enrollmentSidebarArea');
+            if (!sidebarArea) return;
+
+            // Fetch modules specific to this course
+            try {
+                const response = await fetch(`${API_URL}/enroll/course/${courseId}/modules`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    courseModules = data.modules;
+                }
+            } catch (err) {
+                console.error("Error fetching modules", err);
+            }
+
+            // Calculate progress
+            const totalModules = courseModules.length;
+            const completedModules = courseModules.filter(m => m.is_completed).length;
+            const progressPercent = totalModules === 0 ? 0 : Math.round((completedModules / totalModules) * 100);
+
+            sidebarArea.innerHTML = `
+                <div style="padding: 1rem; background: var(--bg-gray-dark); border-radius: 0.5rem; border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-dark);">Course Progress</span>
+                        <span style="font-weight: 700; color: var(--success-color);" id="progressText">${progressPercent}%</span>
+                    </div>
+                    <div style="width: 100%; height: 8px; background-color: var(--bg-gray); border-radius: 4px; overflow: hidden; margin-bottom: 1rem;">
+                        <div id="progressBarItem" style="width: ${progressPercent}%; height: 100%; background: linear-gradient(90deg, var(--success-color), #059669); border-radius: 4px; transition: width 0.3s ease;"></div>
+                    </div>
+                </div>
+
+                <!-- Course Modules Checklist -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h4 style="font-size: 1rem; margin-bottom: 0.5rem;">Course Modules</h4>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;" id="modulesList">
+                        ${totalModules > 0 ? courseModules.map(module => `
+                            <label style="display: flex; align-items: start; gap: 0.5rem; background: var(--bg-gray-dark); padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-color); cursor: pointer;">
+                                <input type="checkbox" ${module.is_completed ? 'checked' : ''} onchange="toggleModule(${module.module_id}, this.checked)" style="margin-top: 0.25rem;">
+                                <span style="font-size: 0.9rem; font-weight: 500; ${module.is_completed ? 'color: var(--success-color); text-decoration: line-through;' : 'color: var(--text-dark);'}">
+                                    ${module.order_index}. ${module.title}
+                                </span>
+                            </label>
+                        `).join('') : '<p style="font-size: 0.85rem; color: #64748b;">No modules available.</p>'}
+                    </div>
+                </div>
+
+                <a href="/dashboard.html" class="btn btn-outline" style="width: 100%; display: block; text-align: center; margin-bottom: 0.75rem;">Go to Course Materials</a>
+                <button onclick="document.getElementById('reviewFormArea').scrollIntoView({behavior: 'smooth'})" class="btn btn-outline" style="width: 100%; display: block; text-align: center; margin-bottom: 1.5rem;">Write a Review</button>
+
+                <!-- Certificate Block -->
+                <div style="padding: 1.5rem 1rem; background: rgba(16, 185, 129, 0.1); border-radius: 0.5rem; border: 1px solid var(--success-color); text-align: center; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.1); display: ${progressPercent === 100 ? 'block' : 'none'};" id="certificateBlock">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏆</div>
+                    <h4 style="font-size: 1rem; color: var(--success-color); margin-bottom: 0.25rem;">Congratulations!</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-gray); margin-bottom: 1rem;">You've completed the course.</p>
+                    
+                    <!-- CSS Certificate Graphic -->
+                    <div id="certificateContainer" style="margin: 1rem auto; width: 100%; max-width: 250px; background: #1e1e2e; border: 4px double #d1d5db; padding: 1.5rem 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); position: relative;">
+                        <div style="font-family: 'Times New Roman', serif; font-size: 1.1rem; color: var(--primary-color); font-weight: bold; letter-spacing: 1px;">CERTIFICATE</div>
+                        <div style="font-size: 0.55rem; color: var(--text-gray); letter-spacing: 2px; margin-bottom: 0.5rem;">OF COMPLETION</div>
+                        <div style="width: 40px; border-bottom: 1px solid var(--border-color); margin: 0 auto 0.5rem auto;"></div>
+                        <div style="font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.25rem;">${userName}</div>
+                        <div style="font-size: 0.6rem; color: var(--text-gray);">Has successfully completed</div>
+                        <div style="font-size: 0.65rem; color: var(--primary-color); font-weight: 600; margin: 0.25rem 0;">${courseData.course.title}</div>
+                        <div style="font-size: 0.5rem; color: var(--text-gray); margin-top: 1rem;">Trimurti Computers</div>
+                        <div style="position: absolute; bottom: 10px; right: 10px; font-size: 1.5rem;">🏅</div>
+                    </div>
+
+                    <button class="btn btn-primary" id="downloadCertBtn" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; background-color: #10b981; border: none; font-weight: 600;">
+                        Download Certificate 📥
+                    </button>
+                </div>
+
+                <div style="padding: 1.5rem 1rem; background: var(--bg-gray-dark); border-radius: 0.5rem; border: 1px solid var(--border-color); text-align: center; display: ${progressPercent < 100 ? 'block' : 'none'};" id="lockedCertificateBlock">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔒</div>
+                    <h4 style="font-size: 0.95rem; color: var(--text-dark); margin-bottom: 0.25rem;">Certificate Locked</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-gray); margin-bottom: 0;">Complete 100% of the course modules to unlock your certificate.</p>
+                </div>
+            `;
+
+            attachCertificateDownloadListener();
+        }
+
+        async function toggleModule(moduleId, isChecked) {
+            try {
+                const response = await fetch(`${API_URL}/enroll/course/${courseId}/modules/${moduleId}/toggle`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ completed: isChecked })
+                });
+
+                if (response.ok) {
+                    // Update local state and trigger re-render of sidebar structure
+                    const mod = courseModules.find(m => m.module_id === moduleId);
+                    if (mod) mod.is_completed = isChecked;
+                    renderEnrolledSidebar();
+                }
+            } catch (err) {
+                console.error("Failed to toggle module", err);
+            }
+        }
+
+        function attachCertificateDownloadListener() {
+            const dlBtn = document.getElementById('downloadCertBtn');
+            if (dlBtn) {
+                dlBtn.addEventListener('click', () => {
+                    // Changing button state
+                    dlBtn.disabled = true;
+                    dlBtn.textContent = 'Preparing Certificate...';
+
+                    // Prepare the physical HTML content for the certificate
+                    const certHTML = `
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <title>${userName} - Certificate of Completion</title>
+                            <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+                            <style>
+                                @page { size: landscape; margin: 0; }
+                                body { margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; height: 100vh; background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                                .cert-container { width: 1000px; height: 750px; background: white; padding: 60px; box-sizing: border-box; }
+                                .cert-inner { width: 100%; height: 100%; border: 12px double #d1d5db; padding: 50px; text-align: center; box-sizing: border-box; position: relative; display: flex; flex-direction: column; justify-content: center; }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="cert-container">
+                                <div class="cert-inner">
+                                    <div style="font-family: 'Times New Roman', serif; font-size: 50px; color: #1e3a8a; font-weight: bold; letter-spacing: 2px;">CERTIFICATE</div>
+                                    <div style="font-size: 18px; color: #6b7280; letter-spacing: 4px; margin-bottom: 25px;">OF COMPLETION</div>
+                                    <div style="width: 150px; border-bottom: 2px solid #d1d5db; margin: 0 auto 25px auto;"></div>
+                                    <div style="font-family: 'Outfit', sans-serif; font-size: 45px; font-weight: bold; color: #111827; margin-bottom: 15px;">${userName}</div>
+                                    <div style="font-size: 20px; color: #4b5563;">Has successfully completed</div>
+                                    <div style="font-size: 30px; color: #1e3a8a; font-weight: 600; margin: 15px 0 25px 0;">${courseData.course.title}</div>
+                                    <div style="font-size: 18px; color: #9ca3af; margin-top: auto;">Trimurti Computers</div>
+                                    <div style="position: absolute; bottom: 30px; right: 40px; font-size: 60px;">🏅</div>
+                                </div>
+                            </div>
+                            <script>
+                                window.onload = function() {
+                                    setTimeout(() => {
+                                        window.print();
+                                        window.onafterprint = function() { window.close(); };
+                                    }, 500); // 500ms delay to ensure exact font loaded
+                                }
+                            <\/script>
+                        </body>
+                        </html>
+                    `;
+
+                    // Create an invisible iFrame
+                    const printIframe = document.createElement('iframe');
+                    printIframe.id = 'printIframe';
+                    printIframe.style.position = 'absolute';
+                    printIframe.style.width = '0px';
+                    printIframe.style.height = '0px';
+                    printIframe.style.border = 'none';
+
+                    document.body.appendChild(printIframe);
+
+                    const printDoc = printIframe.contentWindow ? printIframe.contentWindow.document : printIframe.contentDocument;
+                    printDoc.open();
+                    printDoc.write(certHTML);
+                    printDoc.close();
+
+                    // Listen for load to clean up button state
+                    printIframe.onload = function () {
+                        setTimeout(() => {
+                            dlBtn.disabled = false;
+                            dlBtn.textContent = 'Download Certificate 📥';
+                            // We do not immediately remove the iFrame from DOM here because print relies on it
+                            // The user can close the print dialog natively.
+                        }, 1000);
+                    };
+                });
+            }
+
+            // Render Review Form
+            renderReviewForm();
+        }
+
+        function renderReviewForm() {
+            const reviewFormArea = document.getElementById('reviewFormArea');
+            if (!reviewFormArea) return;
+
+            // Check if user has already reviewed
+            const hasReviewed = courseData.reviews.some(r => r.student_name === userName);
+
+            if (hasReviewed) {
+                reviewFormArea.innerHTML = `
+                    <div style="background: #ecfdf5; color: #065f46; padding: 1rem; border-radius: 0.5rem; margin-bottom: 2rem; border: 1px solid #a7f3d0;">
+                        ✓ You have already reviewed this course. Make sure to check back for an admin's reply!
+                    </div>
+                `;
+                return;
+            }
+
+            reviewFormArea.innerHTML = `
+                <div class="review-form-container">
+                    <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Write a Review</h3>
+                    <form id="submitReviewForm" onsubmit="submitCourseReview(event)">
+                        <div style="margin-bottom: 0.5rem; font-weight: 500;">Rate your experience:</div>
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="rating" value="5" required />
+                            <label for="star5" title="5 stars">★</label>
+                            <input type="radio" id="star4" name="rating" value="4" />
+                            <label for="star4" title="4 stars">★</label>
+                            <input type="radio" id="star3" name="rating" value="3" />
+                            <label for="star3" title="3 stars">★</label>
+                            <input type="radio" id="star2" name="rating" value="2" />
+                            <label for="star2" title="2 stars">★</label>
+                            <input type="radio" id="star1" name="rating" value="1" />
+                            <label for="star1" title="1 star">★</label>
+                        </div>
+                        
+                        <textarea id="reviewText" class="review-textarea" placeholder="Tell us what you thought about this course..." required minlength="10"></textarea>
+                        
+                        <button type="submit" class="btn btn-primary" id="submitReviewBtn">Submit Review</button>
+                        <div id="reviewMessage" style="margin-top: 1rem; font-weight: 500;"></div>
+                    </form>
+                </div >
+                        `;
+        }
+
+        async function submitCourseReview(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitReviewBtn');
+            const messageEl = document.getElementById('reviewMessage');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            messageEl.textContent = '';
+
+            const ratingInput = document.querySelector('input[name="rating"]:checked');
+            if (!ratingInput) {
+                messageEl.style.color = 'var(--danger-color)';
+                messageEl.textContent = 'Please select a star rating.';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Review';
+                return;
+            }
+
+            const rating = parseInt(ratingInput.value);
+            const reviewText = document.getElementById('reviewText').value;
+
+            try {
+                const response = await fetch(`${API_URL}/reviews`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        course_id: courseId,
+                        rating: rating,
+                        review_text: reviewText
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageEl.style.color = '#10b981';
+                    messageEl.textContent = data.message || 'Review submitted successfully!';
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    messageEl.style.color = 'var(--danger-color)';
+                    messageEl.textContent = data.error || 'Failed to submit review.';
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Review';
+                }
+            } catch (error) {
+                console.error('Submit review error:', error);
+                messageEl.style.color = 'var(--danger-color)';
+                messageEl.textContent = 'A network error occurred. Please try again.';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Review';
+            }
+        }
+
+        async function handleEnroll() {
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const batchId = document.getElementById('batchSelect').value;
+            if (!batchId) {
+                alert('Please select a batch');
+                return;
+            }
+
+            const batch = courseData.batches.find(b => b.id == batchId);
+
+            // If free, enroll directly
+            if (courseData.course.is_free) {
+                try {
+                    const response = await fetch(`${API_URL}/enroll`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ batch_id: batchId })
+                    });
+
+                    if (response.ok) {
+                        alert('Enrollment successful!');
+                        window.location.href = '/dashboard.html';
+                    } else {
+                        const data = await response.json();
+                        alert(data.error || 'Enrollment failed');
+                    }
+                } catch (error) {
+                    alert('Network error');
+                }
+            } else {
+                // Redirect to checkout
+                window.location.href = `/checkout.html?batch_id=${batchId}`;
+            }
+        }
+
+        loadCourseDetails();
+    </script>
+</body>
+
+</html>

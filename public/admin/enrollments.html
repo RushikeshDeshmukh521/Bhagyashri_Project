@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrollment Management - Admin</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="admin-logo">Trimurti Admin</div>
+            <ul class="admin-nav">
+                <li><a href="/admin/index.html">📊 Dashboard</a></li>
+                <li><a href="/admin/courses.html">Courses</a></li>
+                <li><a href="/admin/batches.html">🎓 Batches</a></li>
+                <li><a href="/admin/students.html">👥 Students</a></li>
+                <li><a href="/admin/enrollments.html" class="active">📝 Enrollments</a></li>
+                <li><a href="/admin/reviews.html">⭐ Reviews</a></li>
+                <li><a href="/admin/sales.html">💰 Sales</a></li>
+                <li><a href="/" style="margin-top: 2rem; color: #f59e0b;">← Back to Site</a></li>
+                <li class="mobile-only" style="margin-top: auto; padding-bottom: 2rem;">
+                    <a href="#" id="mobileLogoutBtn" style="color: #ef4444;">🚪 Logout</a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Enrollment Management</h1>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+
+            <div class="admin-content-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>Course Enrollments</h2>
+                    <div class="search-box" style="width: 300px;">
+                        <input type="text" id="enrollmentSearch" placeholder="Search by student or course..."
+                            style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;">
+                    </div>
+                </div>
+
+                <div id="enrollmentsContainer" class="table-responsive">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script src="/js/admin-header.js"></script>
+    <script>
+        checkAdminAccess();
+
+        let allEnrollments = [];
+
+        async function loadEnrollments() {
+            try {
+                const response = await fetch(`${API_URL}/admin/enrollments`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    allEnrollments = data.enrollments;
+                    displayEnrollments(allEnrollments);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function displayEnrollments(enrollments) {
+            const container = document.getElementById('enrollmentsContainer');
+
+            if (enrollments.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-gray);">No enrollments found</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>EID</th>
+                            <th>Student</th>
+                            <th>Course / Batch</th>
+                            <th>Enrolled Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${enrollments.map(e => `
+                            <tr>
+                                <td><code>#${e.id}</code></td>
+                                <td>
+                                    <div style="font-weight: 600;">${e.student_name}</div>
+                                    <small style="color: #64748b;">${e.student_email}</small>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 500;">${e.course_title}</div>
+                                    <small class="badge badge-info">${e.batch_name}</small>
+                                </td>
+                                <td>${formatDate(e.enrolled_at)}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteEnrollment(${e.id}, '${e.student_name}')">Remove</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        window.deleteEnrollment = async function (id, studentName) {
+            if (!confirm(`Remove enrollment for ${studentName}? The student will lose access to this course.`)) return;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/enrollments/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    showSuccess('Enrollment removed');
+                    loadEnrollments();
+                } else {
+                    const data = await response.json();
+                    showError(data.error || 'Failed to remove enrollment');
+                }
+            } catch (error) {
+                showError('Network error');
+            }
+        };
+
+        // Search functionality
+        document.getElementById('enrollmentSearch').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allEnrollments.filter(e =>
+                e.student_name.toLowerCase().includes(term) ||
+                e.student_email.toLowerCase().includes(term) ||
+                e.course_title.toLowerCase().includes(term) ||
+                e.batch_name.toLowerCase().includes(term)
+            );
+            displayEnrollments(filtered);
+        });
+
+        loadEnrollments();
+    </script>
+</body>
+
+</html>

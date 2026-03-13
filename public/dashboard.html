@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard - Trimurti Computers</title>
+    <link rel="stylesheet" href="/css/styles.css?v=2">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .dashboard-container {
+            max-width: 1280px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .dashboard-sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: #1e1e2e;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            align-self: flex-start;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--text-gray);
+            text-decoration: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background-color: #eef2ff;
+            color: #4f46e5;
+        }
+
+        .dashboard-main {
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Form Styles for settings tabs */
+        .settings-card {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .settings-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .settings-form label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .settings-form input[type="text"],
+        .settings-form input[type="email"],
+        .settings-form input[type="password"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .settings-form input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .toggle-row:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-label h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-dark);
+        }
+
+        .toggle-label p {
+            color: var(--text-gray);
+            font-size: 0.875rem;
+        }
+
+        /* Switch Toggle styling */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            position: absolute;
+            opacity: 0 !important;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            margin: 0;
+            z-index: 5;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: #1e1e2e;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #4f46e5;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .batch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .batch-card {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .batch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .batch-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .batch-meta {
+            color: var(--text-gray);
+            font-size: 0.875rem;
+        }
+
+        .batch-details {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--bg-gray);
+            border-radius: 0.5rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--text-gray);
+        }
+
+        .batch-resources {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-gray);
+        }
+
+        .empty-state h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Activity Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: #1e1e2e;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .metric-icon {
+            font-size: 2rem;
+            background: var(--pw-secondary);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            color: var(--pw-primary);
+        }
+
+        .metric-info h4 {
+            color: var(--pw-text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-info p {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--pw-dark);
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        /* Course Progress */
+        .progress-wrapper {
+            margin: 1.5rem 0 1rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--pw-text);
+        }
+
+        .progress-container-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--pw-primary), #818cf8);
+            border-radius: 4px;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            background: var(--pw-accent);
+            color: #000;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="/" class="logo">Trimurti Computers</a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation">
+                <div class="hamburger-box">
+                    <div class="hamburger-inner"></div>
+                </div>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/">Home</a></li>
+                <li><a href="/courses.html">Courses</a></li>
+                <li><a href="/dashboard.html">My Learning</a></li>
+                <li><a href="/about.html">About</a></li>
+
+                <!-- Mobile Only Items -->
+                <li class="mobile-only auth-item"><a href="/login.html">Login</a></li>
+                <li class="mobile-only auth-item"><a href="/register.html">Sign Up</a></li>
+                <li class="mobile-only user-item" style="display: none;"><a href="/dashboard.html">Dashboard</a></li>
+                <li class="mobile-only user-item" style="display: none;"><a id="mobileLogoutBtn"
+                        style="cursor: pointer; color: #ef4444;">Logout</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div id="authButtons">
+                    <a href="/login.html" class="btn btn-outline">Login</a>
+                    <a href="/register.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div id="userMenu" style="display: none;">
+                    <a href="/dashboard.html" class="btn btn-outline">Dashboard</a>
+                    <button id="logoutBtn" class="btn btn-primary">Logout</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <script src="/js/header.js"></script>
+
+    <!-- DASHBOARD CONTENT -->
+    <div class="dashboard-container">
+        <!-- SIDEBAR -->
+        <aside class="dashboard-sidebar">
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <div
+                    style="width: 64px; height: 64px; background: #eef2ff; color: #4f46e5; font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: 50%; margin: 0 auto 1rem;">
+                    <span id="userInitial">S</span>
+                </div>
+                <h3 id="sidebarUserName" style="font-size: 1.1rem; color: var(--text-dark);">Student</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" onclick="switchTab('profile', event)">👤 Profile</a></li>
+                <li><a href="#" onclick="switchTab('security', event)">🔒 Security</a></li>
+                <li><a href="#" onclick="switchTab('notifications', event)">🔔 Notifications</a></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="dashboard-main">
+            <!-- PROFILE TAB (Default active) -->
+            <div id="tab-profile" class="tab-content active">
+                <div class="dashboard-header">
+                    <h1>My Profile</h1>
+                    <p id="welcomeText">Loading...</p>
+                </div>
+
+                <!-- Activity Metrics Row -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon">📚</div>
+                        <div class="metric-info">
+                            <h4>Total Enrolled</h4>
+                            <p id="metricTotalCourses">0</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">📈</div>
+                        <div class="metric-info">
+                            <h4>Avg. Completion</h4>
+                            <p>65%</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">🏆</div>
+                        <div class="metric-info">
+                            <h4>Certificates</h4>
+                            <p>0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="profileDisplayCard" class="settings-card" style="margin-bottom: 2rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+                        <h2 style="font-size: 1.25rem; margin: 0;">Personal Details</h2>
+                        <button class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem;"
+                            onclick="toggleEditProfile(true)">Edit Profile</button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div>
+                            <p style="color: var(--text-gray); font-size: 0.875rem; margin-bottom: 0.25rem;">Full Name
+                            </p>
+                            <p id="profileName" style="font-weight: 600; color: var(--text-dark);">-</p>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-gray); font-size: 0.875rem; margin-bottom: 0.25rem;">Email
+                                Address</p>
+                            <p id="profileEmail" style="font-weight: 600; color: var(--text-dark);">-</p>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-gray); font-size: 0.875rem; margin-bottom: 0.25rem;">Phone
+                                Number</p>
+                            <p id="profilePhone" style="font-weight: 600; color: var(--text-dark);">Not Provided</p>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-gray); font-size: 0.875rem; margin-bottom: 0.25rem;">Account
+                                Role</p>
+                            <p style="font-weight: 600; color: var(--text-dark);">Student</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="profileEditCard" class="settings-card" style="margin-bottom: 2rem; display: none;">
+                    <h2 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Edit Personal Details</h2>
+                    <form id="profileEditForm" class="settings-form">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="editName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="editEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="editPhone" placeholder="Enter your phone number">
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <button type="button" class="btn btn-secondary"
+                                onclick="toggleEditProfile(false)">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="font-size: 1.25rem;">My Enrollments</h2>
+                </div>
+                <div id="batchesContainer">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- SECURITY TAB -->
+            <div id="tab-security" class="tab-content">
+                <div class="dashboard-header">
+                    <h1>Security Settings</h1>
+                    <p>Update your password and secure your account.</p>
+                </div>
+
+                <div class="settings-card">
+                    <form id="passwordForm" class="settings-form">
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" id="currentPassword" required placeholder="Enter current password">
+                        </div>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="newPassword" required
+                                placeholder="Enter new password (min. 6 chars)">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" id="confirmPassword" required placeholder="Confirm new password">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Update Password</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS TAB -->
+            <div id="tab-notifications" class="tab-content">
+                <div class="dashboard-header">
+                    <h1>Notification Preferences</h1>
+                    <p>Control how and when you receive alerts from us.</p>
+                </div>
+
+                <div class="settings-card">
+                    <form onsubmit="handleDemoSave(event, 'Notification preferences saved!')">
+                        <div class="toggle-row">
+                            <div class="toggle-label">
+                                <h3>Email Notifications</h3>
+                                <p>Receive updates about new courses and offers via email.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-label">
+                                <h3>SMS Alerts</h3>
+                                <p>Get text messages for important batch announcements and class reminders.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-label">
+                                <h3>Marketing Emails</h3>
+                                <p>Receive occasional newsletters and marketing materials.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">Save
+                            Preferences</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = `${window.location.origin}/api`;
+
+        // Check authentication
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login.html';
+        }
+
+        // Logout logic for both desktop and mobile buttons
+        document.querySelectorAll('#logoutBtn, #mobileLogoutBtn').forEach(btn => {
+            if (btn) {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = '/';
+                });
+            }
+        });
+
+        // Load user info
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        const userName = user.name || 'Student';
+        document.getElementById('welcomeText').textContent = `Welcome back, ${userName}!`;
+        document.getElementById('sidebarUserName').textContent = userName;
+        document.getElementById('userInitial').textContent = userName.charAt(0).toUpperCase();
+        document.getElementById('profileName').textContent = userName;
+        document.getElementById('profileEmail').textContent = user.email || '-';
+        document.getElementById('profilePhone').textContent = user.phone || 'Not Provided';
+
+        // Tab switching logic
+        function switchTab(tabId, event) {
+            if (event) event.preventDefault();
+
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        // Profile Editing logic
+        function toggleEditProfile(editing) {
+            const displayCard = document.getElementById('profileDisplayCard');
+            const editCard = document.getElementById('profileEditCard');
+            if (editing) {
+                document.getElementById('editName').value = user.name;
+                document.getElementById('editEmail').value = user.email;
+                document.getElementById('editPhone').value = user.phone || '';
+                displayCard.style.display = 'none';
+                editCard.style.display = 'block';
+            } else {
+                displayCard.style.display = 'block';
+                editCard.style.display = 'none';
+            }
+        }
+
+        document.getElementById('profileEditForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('editName').value;
+            const email = document.getElementById('editEmail').value;
+            const phone = document.getElementById('editPhone').value;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, phone })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    // Update local storage
+                    const updatedUser = { ...user, name, email, phone };
+                    localStorage.setItem('user', JSON.stringify(updatedUser));
+
+                    // Reload UI with absolute refresh
+                    location.reload();
+                } else {
+                    alert('❌ ' + (data.error || 'Update failed'));
+                }
+            } catch (error) {
+                console.error('Update profile error:', error);
+                alert('❌ Network error');
+            }
+        });
+
+        // Password update logic
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                alert('❌ New passwords do not match');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/auth/password`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    alert('✅ Password updated successfully!');
+                    e.target.reset();
+                } else {
+                    alert('❌ ' + (data.error || 'Update failed'));
+                }
+            } catch (error) {
+                console.error('Update password error:', error);
+                alert('❌ Network error');
+            }
+        });
+
+        // Demo Save form logic
+        function handleDemoSave(e, msg) {
+            e.preventDefault();
+            alert('✅ ' + msg);
+            e.target.reset(); // clear form
+        }
+
+        // Load enrolled batches
+        async function loadMyBatches() {
+            const container = document.getElementById('batchesContainer');
+
+            try {
+                const response = await fetch(`${API_URL}/enroll/my-batches`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        localStorage.removeItem('token');
+                        window.location.href = '/login.html';
+                        return;
+                    }
+                    throw new Error('Failed to load batches');
+                }
+
+                const data = await response.json();
+
+                if (data.batches && data.batches.length > 0) {
+                    displayBatches(data.batches);
+                } else {
+                    container.innerHTML = `
+            <div class="empty-state">
+              <h2>No Enrollments Yet</h2>
+              <p>You haven't enrolled in any courses yet. Browse our courses to get started!</p>
+              <a href="/" class="btn btn-primary" style="margin-top: 1rem;">Explore Courses</a>
+            </div>
+          `;
+                }
+            } catch (error) {
+                console.error('Error loading batches:', error);
+                container.innerHTML = '<p style="text-align: center; color: #ef4444;">Failed to load your batches</p>';
+            }
+        }
+
+        function displayBatches(batches) {
+            const container = document.getElementById('batchesContainer');
+            const grid = document.createElement('div');
+            grid.className = 'batch-grid';
+
+            // Update Metric
+            const metricTotal = document.getElementById('metricTotalCourses');
+            if (metricTotal) {
+                metricTotal.textContent = batches.length;
+            }
+
+            // Calculate Average Completion for Metric
+            let totalPercent = 0;
+
+            batches.forEach(batch => {
+                const totalModules = batch.total_modules || 0;
+                const completedModules = batch.completed_modules || 0;
+                const progressPercent = totalModules === 0 ? 0 : Math.round((completedModules / totalModules) * 100);
+                totalPercent += progressPercent;
+
+                const card = document.createElement('div');
+                card.className = 'batch-card';
+                card.style.position = 'relative';
+
+                card.innerHTML = `
+          <div class="status-badge">In Progress</div>
+          <div class="batch-header">
+            <div class="batch-info">
+              <h3>${batch.course_title}</h3>
+              <div class="batch-meta">Batch: ${batch.batch_name} • ${batch.year}</div>
+            </div>
+          </div>
+          
+          <div class="batch-details">
+            <div class="detail-row">
+              <span class="detail-label">Teacher:</span>
+              <span>${batch.teacher || 'N/A'}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Language:</span>
+              <span>${batch.language || 'N/A'}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Enrolled:</span>
+              <span>${new Date(batch.enrolled_at).toLocaleDateString()}</span>
+            </div>
+          </div>
+
+          <!-- Simulated Progress Bar -->
+          <div class="progress-wrapper" style="cursor: pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'" onclick="window.location.href='/course-detail.html?id=${batch.course_id}'">
+              <div class="progress-header">
+                  <span>Course Progress</span>
+                  <span style="color: #10b981;">${progressPercent}%</span>
+              </div>
+              <div class="progress-container-bar">
+                  <div class="progress-fill" style="width: ${progressPercent}%;"></div>
+              </div>
+          </div>
+
+          <!-- Certificate Section (Locked if < 100%) -->
+          ${progressPercent === 100 ? `
+          <div style="margin-top: 1rem; padding: 0.75rem; background: #ecfdf5; border-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center; border: 1px solid #a7f3d0;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="font-size: 1.25rem;">🎓</span>
+                  <span style="font-weight: 600; color: #065f46; font-size: 0.9rem;">Course Certificate</span>
+              </div>
+              <button class="btn btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.8rem; background-color: #10b981; border: none; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);" onclick="alert('Downloading your Certificate of Completion as PDF...')">
+                  Download 📥
+              </button>
+          </div>
+          ` : `
+          <div style="margin-top: 1rem; padding: 0.75rem; background: #f1f5f9; border-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e2e8f0;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="font-size: 1.25rem; opacity: 0.5;">🔒</span>
+                  <span style="font-weight: 600; color: #64748b; font-size: 0.9rem;">Certificate Locked</span>
+              </div>
+              <span style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">Complete to unlock</span>
+          </div>
+          `}
+
+          <div class="batch-resources" style="margin-top: 1.5rem;">
+            <a href="/course-detail.html?id=${batch.course_id}" class="btn btn-primary" style="flex: 1; text-align: center;">Resume Learning →</a>
+          </div>
+        `;
+
+                grid.appendChild(card);
+            });
+
+            // Update Average Completion Metric
+            const avgCompletionElement = document.querySelector('.metric-card:nth-child(2) p');
+            if (avgCompletionElement) {
+                const avg = batches.length > 0 ? Math.round(totalPercent / batches.length) : 0;
+                avgCompletionElement.textContent = `${avg}%`;
+            }
+            // Update Certificates unlocked metric
+            const certsUnlockedElement = document.querySelector('.metric-card:nth-child(3) p');
+            if (certsUnlockedElement) {
+                const certs = batches.filter(batch => {
+                    const totalModules = batch.total_modules || 0;
+                    const completedModules = batch.completed_modules || 0;
+                    return totalModules > 0 && totalModules === completedModules;
+                }).length;
+                certsUnlockedElement.textContent = certs;
+            }
+
+            container.innerHTML = '';
+            container.appendChild(grid);
+        }
+
+        // Load batches on page load
+        loadMyBatches();
+    </script>
+</body>
+
+</html>

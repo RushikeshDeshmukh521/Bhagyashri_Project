@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Moderation - Admin</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="admin-logo">Trimurti Admin</div>
+            <ul class="admin-nav">
+                <li><a href="/admin/index.html">📊 Dashboard</a></li>
+                <li><a href="/admin/courses.html">Courses</a></li>
+                <li><a href="/admin/batches.html">🎓 Batches</a></li>
+                <li><a href="/admin/students.html">👥 Students</a></li>
+                <li><a href="/admin/enrollments.html">📝 Enrollments</a></li>
+                <li><a href="/admin/reviews.html" class="active">⭐ Reviews</a></li>
+                <li><a href="/admin/sales.html">💰 Sales</a></li>
+                <li><a href="/" style="margin-top: 2rem; color: #f59e0b;">← Back to Site</a></li>
+                <li class="mobile-only" style="margin-top: auto; padding-bottom: 2rem;">
+                    <a href="#" id="mobileLogoutBtn" style="color: #ef4444;">🚪 Logout</a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Review Moderation</h1>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+
+            <div class="admin-content-card">
+                <h2>All Reviews</h2>
+                <div id="reviewsContainer" class="table-responsive">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script src="/js/admin-header.js"></script>
+    <script>
+        checkAdminAccess();
+
+        async function loadReviews() {
+            try {
+                const response = await fetch(`${API_URL}/admin/reviews`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayReviews(data.reviews);
+                }
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+            }
+        }
+
+        function displayReviews(reviews) {
+            const container = document.getElementById('reviewsContainer');
+
+            if (reviews.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-gray);">No reviews yet</p>';
+                return;
+            }
+
+            container.innerHTML = `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Rating</th>
+              <th>Review</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${reviews.map(r => `
+              <tr>
+                <td>${r.student_name}<br><small>${r.student_email}</small></td>
+                <td>${r.course_title}</td>
+                <td>${'⭐'.repeat(r.rating)}</td>
+                <td>${r.review_text || 'No comment'}</td>
+                <td>
+                  <span class="badge badge-${r.status === 'approved' ? 'success' : r.status === 'rejected' ? 'danger' : 'warning'}">
+                    ${r.status}
+                  </span>
+                </td>
+                <td>${formatDate(r.created_at)}</td>
+                <td>
+                  ${r.status === 'pending' ? `
+                    <button class="btn btn-sm btn-success" onclick="approveReview(${r.id})">Approve</button>
+                    <button class="btn btn-sm btn-danger" onclick="rejectReview(${r.id})">Reject</button>
+                  ` : ''}
+                  <button class="btn btn-sm btn-primary" onclick="replyToReview(${r.id}, '${r.course_title}')">Reply</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+        }
+
+        async function approveReview(id) {
+            try {
+                const response = await fetch(`${API_URL}/admin/reviews/${id}/approve`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    showSuccess('Review approved');
+                    loadReviews();
+                }
+            } catch (error) {
+                showError('Operation failed');
+            }
+        }
+
+        async function rejectReview(id) {
+            if (!confirm('Reject this review?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/reviews/${id}/reject`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    showSuccess('Review rejected');
+                    loadReviews();
+                }
+            } catch (error) {
+                showError('Operation failed');
+            }
+        }
+
+        async function replyToReview(id, courseTitle) {
+            const reply = prompt(`Reply to review for "${courseTitle}":`);
+            if (!reply) return;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/reviews/${id}/reply`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ admin_reply: reply })
+                });
+
+                if (response.ok) {
+                    showSuccess('Reply posted');
+                    loadReviews();
+                }
+            } catch (error) {
+                showError('Operation failed');
+            }
+        }
+
+        loadReviews();
+    </script>
+</body>
+
+</html>

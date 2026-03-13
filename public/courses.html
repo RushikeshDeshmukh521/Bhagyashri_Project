@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trimurti Computers - Best Computer Courses & Training</title>
+  <meta name="description"
+    content="Trimurti Computers offers comprehensive computer courses and training programs with expert faculty and proven results.">
+  <link rel="stylesheet" href="/css/styles.css?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <nav class="nav-container">
+      <a href="/" class="logo">Trimurti Computers</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation">
+        <div class="hamburger-box">
+          <div class="hamburger-inner"></div>
+        </div>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/courses.html">Courses</a></li>
+        <li><a href="/dashboard.html">My Learning</a></li>
+        <li><a href="/about.html">About</a></li>
+
+        <!-- Mobile Only Items -->
+        <li class="mobile-only auth-item"><a href="/login.html">Login</a></li>
+        <li class="mobile-only auth-item"><a href="/register.html">Sign Up</a></li>
+        <li class="mobile-only user-item" style="display: none;"><a href="/dashboard.html">Dashboard</a></li>
+        <li class="mobile-only user-item" style="display: none;"><a id="mobileLogoutBtn"
+            style="cursor: pointer; color: #ef4444;">Logout</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div id="authButtons">
+          <a href="/login.html" class="btn btn-outline">Login</a>
+          <a href="/register.html" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div id="userMenu" style="display: none;">
+          <a href="/dashboard.html" class="btn btn-outline">Dashboard</a>
+          <button id="logoutBtn" class="btn btn-primary">Logout</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <script src="/js/header.js"></script>
+
+
+
+  <!-- CATEGORIES SECTION -->
+  <section class="categories">
+    <div class="section-header">
+      <h2>🎯 Explore by Category</h2>
+      <p>Choose your path to excellence - Expert guidance for every goal</p>
+    </div>
+
+    <div class="category-grid">
+      <div class="category-card" data-category="Office">
+        <div class="category-icon">💻</div>
+        <h3>MS Office</h3>
+        <p>Master Word, Excel, PowerPoint & more with expert trainers</p>
+      </div>
+      <div class="category-card" data-category="Tally">
+        <div class="category-icon">📊</div>
+        <h3>Tally & Accounting</h3>
+        <p>Learn Tally ERP, GST filing and accounting from scratch</p>
+      </div>
+      <div class="category-card" data-category="Web">
+        <div class="category-icon">🌐</div>
+        <h3>Web Design</h3>
+        <p>Build beautiful websites using HTML, CSS & modern tools</p>
+      </div>
+      <div class="category-card" data-category="Programming">
+        <div class="category-icon">📝</div>
+        <h3>Programming</h3>
+        <p>Learn C, C++, Python and other programming languages</p>
+      </div>
+    </div>
+  </section>
+
+
+
+
+  <!-- COURSES SECTION -->
+  <section class="categories" id="courses">
+    <div class="section-header">
+      <h2>Featured Courses</h2>
+      <p>Hand-picked courses by our expert educators - Start your journey today</p>
+    </div>
+
+    <div id="courseContainer">
+      <div class="spinner"></div>
+    </div>
+  </section>
+
+  <!-- FLOATING WhatsApp BUTTON -->
+  <a href="https://wa.me/919999999999" target="_blank" class="floating-btn" title="Chat with us on WhatsApp">
+    💬
+  </a>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>About Trimurti Computers</h3>
+        <p>India's leading online coaching platform helping students achieve their dreams through quality education and
+          expert guidance.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="/courses.html">All Courses</a></li>
+          <li><a href="/dashboard.html">My Learning</a></li>
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Courses</h3>
+        <ul>
+          <li><a href="/courses.html">MS Office</a></li>
+          <li><a href="/courses.html">Tally</a></li>
+          <li><a href="/courses.html">Web Design</a></li>
+          <li><a href="/courses.html">All Courses</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Connect With Us</h3>
+        <ul>
+          <li><a href="#">Facebook</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">YouTube</a></li>
+          <li><a href="#">Twitter</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Trimurti Computers. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+
+</html>

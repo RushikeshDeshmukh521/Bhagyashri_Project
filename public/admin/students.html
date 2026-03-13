@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management - Admin</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="admin-logo">Trimurti Admin</div>
+            <ul class="admin-nav">
+                <li><a href="/admin/index.html">📊 Dashboard</a></li>
+                <li><a href="/admin/courses.html">Courses</a></li>
+                <li><a href="/admin/batches.html">🎓 Batches</a></li>
+                <li><a href="/admin/students.html" class="active">👥 Students</a></li>
+                <li><a href="/admin/enrollments.html">📝 Enrollments</a></li>
+                <li><a href="/admin/reviews.html">⭐ Reviews</a></li>
+                <li><a href="/admin/sales.html">💰 Sales</a></li>
+                <li><a href="/" style="margin-top: 2rem; color: #f59e0b;">← Back to Site</a></li>
+                <li class="mobile-only" style="margin-top: auto; padding-bottom: 2rem;">
+                    <a href="#" id="mobileLogoutBtn" style="color: #ef4444;">🚪 Logout</a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Student Management</h1>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+
+            <div class="admin-content-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>Registered Students</h2>
+                    <div class="search-box" style="width: 300px;">
+                        <input type="text" id="studentSearch" placeholder="Search by name, email or phone..."
+                            style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;">
+                    </div>
+                </div>
+
+                <div id="studentsContainer" class="table-responsive">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script src="/js/admin-header.js"></script>
+    <script>
+        checkAdminAccess();
+
+        let allStudents = [];
+
+        async function loadStudents() {
+            try {
+                const response = await fetch(`${API_URL}/admin/students`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    allStudents = data.students;
+                    displayStudents(allStudents);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function displayStudents(students) {
+            const container = document.getElementById('studentsContainer');
+
+            if (students.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-gray);">No students found</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Joined Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${students.map(s => `
+                            <tr>
+                                <td><code>#${s.id}</code></td>
+                                <td style="font-weight: 600;">${s.name}</td>
+                                <td>${s.email}</td>
+                                <td>${s.phone || '<span style="color: #9ca3af;">Not provided</span>'}</td>
+                                <td>${formatDate(s.created_at)}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id}, '${s.name}')">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        window.deleteStudent = async function (id, name) {
+            if (!confirm(`Are you sure you want to delete student "${name}"? This will also remove all their enrollments and progress.`)) return;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/students/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    showSuccess('Student deleted successfully');
+                    loadStudents();
+                } else {
+                    const data = await response.json();
+                    showError(data.error || 'Failed to delete student');
+                }
+            } catch (error) {
+                showError('Network error');
+            }
+        };
+
+        // Search functionality
+        document.getElementById('studentSearch').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allStudents.filter(s =>
+                s.name.toLowerCase().includes(term) ||
+                s.email.toLowerCase().includes(term) ||
+                (s.phone && s.phone.includes(term))
+            );
+            displayStudents(filtered);
+        });
+
+        loadStudents();
+    </script>
+</body>
+
+</html>

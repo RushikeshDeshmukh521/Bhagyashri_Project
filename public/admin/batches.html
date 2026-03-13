@@ -1,0 +1,281 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Management - Admin</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="admin-logo">Trimurti Admin</div>
+            <ul class="admin-nav">
+                <li><a href="/admin/index.html">📊 Dashboard</a></li>
+                <li><a href="/admin/courses.html">Courses</a></li>
+                <li><a href="/admin/batches.html" class="active">🎓 Batches</a></li>
+                <li><a href="/admin/students.html">👥 Students</a></li>
+                <li><a href="/admin/enrollments.html">📝 Enrollments</a></li>
+                <li><a href="/admin/reviews.html">⭐ Reviews</a></li>
+                <li><a href="/admin/sales.html">💰 Sales</a></li>
+                <li><a href="/" style="margin-top: 2rem; color: #f59e0b;">← Back to Site</a></li>
+                <li class="mobile-only" style="margin-top: auto; padding-bottom: 2rem;">
+                    <a href="#" id="mobileLogoutBtn" style="color: #ef4444;">🚪 Logout</a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Batch Management</h1>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+
+            <div class="admin-content-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>All Batches</h2>
+                    <button id="addBatchBtn" class="btn btn-primary">+ Add New Batch</button>
+                </div>
+
+                <div id="batchesContainer" class="table-responsive">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Batch Modal -->
+    <div id="batchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Batch</h3>
+                <span class="modal-close" id="closeModal">×</span>
+            </div>
+            <form id="batchForm">
+                <input type="hidden" id="batchId">
+                <div class="form-group-admin">
+                    <label for="course_id">Course *</label>
+                    <select id="course_id" required></select>
+                </div>
+                <div class="form-group-admin">
+                    <label for="batch_name">Batch Name *</label>
+                    <input type="text" id="batch_name" required placeholder="e.g., Lakshya Batch">
+                </div>
+                <div class="form-row">
+                    <div class="form-group-admin">
+                        <label for="year">Year *</label>
+                        <input type="number" id="year" required value="2025">
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="language">Language *</label>
+                        <select id="language" required>
+                            <option value="Hindi">Hindi</option>
+                            <option value="English">English</option>
+                            <option value="Bilingual">Bilingual</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group-admin">
+                    <label for="teacher">Teacher Name</label>
+                    <input type="text" id="teacher" placeholder="e.g., Alakh Pandey">
+                </div>
+                <div class="form-group-admin">
+                    <label for="video_url">Video Lecture URL</label>
+                    <input type="url" id="video_url" placeholder="https://youtube.com/...">
+                </div>
+                <div class="form-group-admin">
+                    <label for="pdf">Study Material (PDF)</label>
+                    <input type="file" id="pdf" accept=".pdf">
+                </div>
+                <button type="submit" class="btn btn-primary">Create Batch</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script src="/js/admin-header.js"></script>
+    <script>
+        checkAdminAccess();
+
+        const modal = document.getElementById('batchModal');
+        const closeModal = document.getElementById('closeModal');
+        const addBatchBtn = document.getElementById('addBatchBtn');
+
+        addBatchBtn.addEventListener('click', () => {
+            document.getElementById('modalTitle').textContent = 'Add New Batch';
+            document.getElementById('batchForm').reset();
+            document.getElementById('batchId').value = '';
+            modal.classList.add('active');
+            loadCoursesForSelect();
+        });
+
+        closeModal.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        async function loadCoursesForSelect(selectedCourseId = null) {
+            try {
+                const response = await fetch(`${API_URL}/courses`);
+                const data = await response.json();
+
+                const select = document.getElementById('course_id');
+                select.innerHTML = '<option value="">Select a course</option>' +
+                    data.courses.map(c => `
+                        <option value="${c.id}" ${c.id == selectedCourseId ? 'selected' : ''}>
+                            ${c.title}
+                        </option>
+                    `).join('');
+            } catch (error) {
+                console.error('Error loading courses:', error);
+            }
+        }
+
+        async function loadBatches() {
+            try {
+                const response = await fetch(`${API_URL}/admin/batches`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayBatches(data.batches);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        let currentBatches = [];
+
+        function displayBatches(batches) {
+            currentBatches = batches;
+            const container = document.getElementById('batchesContainer');
+
+            if (batches.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-gray);">No batches yet</p>';
+                return;
+            }
+
+            container.innerHTML = `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Batch Name</th>
+              <th>Course</th>
+              <th>Year</th>
+              <th>Teacher</th>
+              <th>Language</th>
+              <th>Enrollments</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${batches.map(b => `
+              <tr>
+                <td><strong>${b.batch_name}</strong></td>
+                <td>${b.course_title}</td>
+                <td>${b.year}</td>
+                <td>${b.teacher || 'N/A'}</td>
+                <td><span class="badge badge-info">${b.language}</span></td>
+                <td>${b.enrollment_count || 0}</td>
+                <td>
+                  <button class="btn btn-sm btn-primary" onclick="editBatch(${b.id})">Edit</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteBatch(${b.id}, '${b.batch_name.replace(/'/g, "\\'")}')">Delete</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+        }
+
+        document.getElementById('batchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('course_id', document.getElementById('course_id').value);
+            formData.append('batch_name', document.getElementById('batch_name').value);
+            formData.append('year', document.getElementById('year').value);
+            formData.append('teacher', document.getElementById('teacher').value);
+            formData.append('language', document.getElementById('language').value);
+            formData.append('video_url', document.getElementById('video_url').value);
+
+            const pdf = document.getElementById('pdf').files[0];
+            if (pdf) {
+                formData.append('pdf', pdf);
+            }
+
+            const batchId = document.getElementById('batchId').value;
+            const url = batchId ? `${API_URL}/admin/batches/${batchId}` : `${API_URL}/admin/batches`;
+            const method = batchId ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    showSuccess(batchId ? 'Batch updated!' : 'Batch created!');
+                    modal.classList.remove('active');
+                    loadBatches();
+                } else {
+                    const data = await response.json();
+                    showError(data.error || 'Operation failed');
+                }
+            } catch (error) {
+                showError('Network error');
+            }
+        });
+
+        window.editBatch = async function (id) {
+            const batch = currentBatches.find(b => b.id === id);
+            if (!batch) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Batch';
+            document.getElementById('batchId').value = batch.id;
+
+            await loadCoursesForSelect(batch.course_id);
+
+            document.getElementById('batch_name').value = batch.batch_name;
+            document.getElementById('year').value = batch.year;
+            document.getElementById('teacher').value = batch.teacher || '';
+            document.getElementById('language').value = batch.language;
+            document.getElementById('video_url').value = batch.video_url || '';
+
+            modal.classList.add('active');
+        }
+
+        window.deleteBatch = async function (id, name) {
+            if (!confirm(`Delete batch "${name}"? This action cannot be undone.`)) return;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/batches/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    showSuccess('Batch deleted');
+                    loadBatches();
+                } else {
+                    const data = await response.json();
+                    showError(data.error || 'Deletion failed');
+                }
+            } catch (error) {
+                showError('Deletion failed');
+            }
+        }
+
+        loadBatches();
+    </script>
+</body>
+
+</html>

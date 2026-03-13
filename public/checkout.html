@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Trimurti Computers</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .checkout-container {
+            max-width: 600px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        .checkout-card {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .payment-method {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+
+        .payment-method.active {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <a href="/" class="logo">Trimurti Computers</a>
+        </nav>
+    </header>
+
+    <div class="checkout-container">
+        <div class="checkout-card">
+            <h1 style="margin-bottom: 1.5rem;">Complete Your Purchase</h1>
+
+            <div id="orderSummary">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="payment-method active">
+                <h3>💳 Mock Payment</h3>
+                <p style="color: var(--text-gray); margin-top: 0.5rem;">This is a demonstration payment gateway</p>
+            </div>
+
+            <button id="payBtn" class="btn btn-primary" style="width: 100%; font-size: 1.125rem; padding: 1rem;">
+                Proceed to Pay
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = `${window.location.origin}/api`;
+        const token = localStorage.getItem('token');
+        const urlParams = new URLSearchParams(window.location.search);
+        const batchId = urlParams.get('batch_id');
+
+        if (!token || !batchId) {
+            window.location.href = '/';
+        }
+
+        let orderId = null;
+
+        async function createOrder() {
+            try {
+                const response = await fetch(`${API_URL}/payment/create-order`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ batch_id: batchId })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    orderId = data.order.order_id;
+                    displayOrderSummary(data.order);
+                } else {
+                    alert(data.error);
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                alert('Failed to create order');
+            }
+        }
+
+        function displayOrderSummary(order) {
+            document.getElementById('orderSummary').innerHTML = `
+        <h3>${order.course_title}</h3>
+        <p style="color: var(--text-gray);">Batch: ${order.batch_name}</p>
+        <div style="display: flex; justify-content: space-between; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid var(--border-color);">
+          <strong style="font-size: 1.25rem;">Total Amount:</strong>
+          <strong style="font-size: 1.5rem; color: var(--primary-color);">₹${order.amount}</strong>
+        </div>
+      `;
+        }
+
+        document.getElementById('payBtn').addEventListener('click', async () => {
+            const payBtn = document.getElementById('payBtn');
+            payBtn.disabled = true;
+            payBtn.textContent = 'Processing...';
+
+            // Mock payment - always successful
+            setTimeout(async () => {
+                try {
+                    const response = await fetch(`${API_URL}/payment/verify`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            order_id: orderId,
+                            payment_success: true
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (response.ok) {
+                        alert('Payment Successful! You are now enrolled.');
+                        window.location.href = '/dashboard.html';
+                    } else {
+                        alert(data.error);
+                        payBtn.disabled = false;
+                        payBtn.textContent = 'Proceed to Pay';
+                    }
+                } catch (error) {
+                    alert('Payment verification failed');
+                    payBtn.disabled = false;
+                    payBtn.textContent = 'Proceed to Pay';
+                }
+            }, 2000);
+        });
+
+        createOrder();
+    </script>
+</body>
+
+</html>

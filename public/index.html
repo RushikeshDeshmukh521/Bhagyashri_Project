@@ -1,0 +1,421 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trimurti Computers - Best Computer Courses & Training</title>
+  <meta name="description"
+    content="Trimurti Computers offers comprehensive computer courses and training programs with expert faculty and proven results.">
+  <link rel="stylesheet" href="/css/styles.css?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* Trimurti Computers Dark Mode Aesthetics */
+    :root {
+      --pw-primary: #7c6ff7;
+      --pw-accent: #ffb800;
+      --pw-dark: #f1f5f9;
+      --pw-text: #94a3b8;
+    }
+
+    body {
+      font-family: 'Outfit', 'Inter', sans-serif;
+      background-color: #13131f;
+      color: #f1f5f9;
+    }
+
+    /* Redesigned Navbar */
+    .header {
+      background: #0d0d1a;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid #2e2e45;
+    }
+
+    .logo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--pw-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Redesigned Hero */
+    .hero-pw {
+      background: linear-gradient(100deg, #13131f 0%, #1a1028 100%);
+      padding: 6rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero-pw-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-pw-text h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 1.5rem;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .hero-pw-text h1 span {
+      color: var(--pw-primary);
+      position: relative;
+    }
+
+    .hero-pw-text h1 span::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      background-color: var(--pw-accent);
+      z-index: -1;
+      border-radius: 4px;
+    }
+
+    .hero-pw-text p {
+      font-size: 1.25rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+      max-width: 90%;
+    }
+
+    .hero-pw-search {
+      display: flex;
+      background: #1e1e2e;
+      padding: 0.5rem;
+      border-radius: 50px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      border: 1px solid #2e2e45;
+      margin-bottom: 3rem;
+    }
+
+    .hero-pw-search input {
+      flex: 1;
+      border: none;
+      padding: 1rem 1.5rem;
+      font-size: 1.1rem;
+      font-family: 'Outfit', sans-serif;
+      outline: none;
+      background: #1e1e2e;
+      color: #f1f5f9;
+      border-radius: 50px 0 0 50px;
+    }
+
+    .hero-pw-search button {
+      background: var(--pw-primary);
+      color: white;
+      border: none;
+      padding: 0 2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      transition: background 0.3s;
+    }
+
+    .hero-pw-search button:hover {
+      background: #4a3ec4;
+    }
+
+    .hero-stats-row {
+      display: flex;
+      gap: 3rem;
+    }
+
+    .stat-item h3 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--pw-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-item p {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .hero-pw-image {
+      position: relative;
+      background: url('/uploads/hero-student.png') no-repeat center center,
+        linear-gradient(135deg, #1e1e2e 0%, #2d1f4e 100%);
+      background-size: cover;
+      height: 500px;
+      border-radius: 2rem;
+      box-shadow: 0 20px 40px rgba(124, 111, 247, 0.3);
+      border: 1px solid #2e2e45;
+    }
+
+    .floating-badge {
+      position: absolute;
+      background: #1e1e2e;
+      padding: 1rem 1.5rem;
+      border-radius: 1rem;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+      border: 1px solid #2e2e45;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      color: #ffffff;
+    }
+
+    .badge-1 {
+      top: 10%;
+      left: -10%;
+    }
+
+    .badge-2 {
+      bottom: 15%;
+      right: -5%;
+    }
+
+    /* Categories Highlights */
+    .exam-pills {
+      padding: 2rem;
+      background: var(--pw-primary);
+      color: white;
+      text-align: center;
+    }
+
+    .pills-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .exam-pill {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.75rem 2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      text-decoration: none;
+      color: white;
+      transition: all 0.3s;
+    }
+
+    .exam-pill:hover {
+      background: #1e1e2e;
+      color: var(--pw-primary);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 968px) {
+      .hero-pw-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .hero-pw-text h1 {
+        font-size: 2.5rem;
+      }
+
+      .hero-pw-text p {
+        margin: 0 auto 2rem;
+      }
+
+      .hero-stats-row {
+        justify-content: center;
+      }
+
+      .badge-1,
+      .badge-2 {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <nav class="nav-container">
+      <a href="/" class="logo">Trimurti Computers</a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation">
+        <div class="hamburger-box">
+          <div class="hamburger-inner"></div>
+        </div>
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/courses.html">Courses</a></li>
+        <li><a href="/dashboard.html">My Learning</a></li>
+        <li><a href="/about.html">About</a></li>
+
+        <!-- Mobile Only Items -->
+        <li class="mobile-only auth-item"><a href="/login.html">Login</a></li>
+        <li class="mobile-only auth-item"><a href="/register.html">Sign Up</a></li>
+        <li class="mobile-only user-item" style="display: none;"><a href="/dashboard.html">Dashboard</a></li>
+        <li class="mobile-only user-item" style="display: none;"><a id="mobileLogoutBtn"
+            style="cursor: pointer; color: #ef4444;">Logout</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div id="authButtons">
+          <a href="/login.html" class="btn btn-outline">Login</a>
+          <a href="/register.html" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div id="userMenu" style="display: none;">
+          <a href="/dashboard.html" class="btn btn-outline">Dashboard</a>
+          <button id="logoutBtn" class="btn btn-primary">Logout</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <script src="/js/header.js"></script>
+
+  <!-- HERO SECTION - PW STYLE -->
+  <section class="hero-pw">
+    <div class="hero-pw-container">
+      <div class="hero-pw-text">
+        <h1>Your Local & Affordable <span>Computer Training Institute</span></h1>
+        <p>Trimurti Computers offers professional computer courses in MS Office, Tally, Web Design, Programming and
+          more. Build your skills and kickstart your career today!</p>
+
+        <div class="hero-pw-search">
+          <input type="text" id="searchInput" placeholder="Search for courses...">
+          <button id="searchBtn">Get Started</button>
+        </div>
+
+        <div class="hero-stats-row">
+          <div class="stat-item">
+            <h3>5000+</h3>
+            <p>Students Trained</p>
+          </div>
+          <div class="stat-item">
+            <h3>10+</h3>
+            <p>Courses Offered</p>
+          </div>
+          <div class="stat-item">
+            <h3>15+</h3>
+            <p>Years Experience</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-pw-image">
+        <div class="floating-badge badge-1">
+          <span style="font-size: 2rem;">🏆</span>
+          <div>
+            <div style="font-size: 0.8rem; color: var(--pw-text);">Top Rated</div>
+            <div>Institute</div>
+          </div>
+        </div>
+        <div class="floating-badge badge-2">
+          <span style="font-size: 2rem;">⭐</span>
+          <div>
+            <div style="font-size: 0.8rem; color: var(--pw-text);">Trusted By</div>
+            <div>Thousands</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSE NAVIGATION PILLS -->
+  <section class="exam-pills">
+    <div class="pills-container">
+      <a href="/courses.html" class="exam-pill">MS Office</a>
+      <a href="/courses.html" class="exam-pill">Tally</a>
+      <a href="/courses.html" class="exam-pill">Web Design</a>
+      <a href="/courses.html" class="exam-pill">Programming</a>
+      <a href="/courses.html" class="exam-pill">Typing</a>
+    </div>
+  </section>
+
+  <!-- POPULAR COURSES SECTION -->
+  <section class="categories" id="courses" style="background: var(--bg-gray-dark); margin: 0; padding: 5rem 2rem;">
+    <div class="section-header">
+      <h2 style="font-family: 'Outfit', sans-serif;">Explore Our Popular Courses</h2>
+      <p>Click on any course to jump straight into learning, view syllabus details, and earn your certificate.</p>
+    </div>
+
+    <div id="courseContainer" style="max-width: 1280px; margin: 0 auto;">
+      <div class="spinner"></div>
+    </div>
+
+    <div style="text-align: center; margin-top: 3rem;">
+      <a href="/courses.html" class="btn btn-primary"
+        style="font-family: 'Outfit', sans-serif; padding: 1rem 3rem; font-size: 1.1rem; border-radius: 50px;">Browse
+        All Courses →</a>
+    </div>
+  </section> <!-- FLOATING WhatsApp BUTTON -->
+  <a href="https://wa.me/919999999999" target="_blank" class="floating-btn" title="Chat with us on WhatsApp">
+    💬
+  </a>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>About Trimurti Computers</h3>
+        <p>India's leading online coaching platform helping students achieve their dreams through quality education and
+          expert guidance.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="/courses.html">All Courses</a></li>
+          <li><a href="/dashboard.html">My Learning</a></li>
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Courses</h3>
+        <ul>
+          <li><a href="/courses.html">MS Office</a></li>
+          <li><a href="/courses.html">Tally</a></li>
+          <li><a href="/courses.html">Web Design</a></li>
+          <li><a href="/courses.html">All Courses</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Connect With Us</h3>
+        <ul>
+          <li><a href="#">Facebook</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">YouTube</a></li>
+          <li><a href="#">Twitter</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Trimurti Computers. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+
+</html>

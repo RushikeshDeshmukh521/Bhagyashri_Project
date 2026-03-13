@@ -1,0 +1,466 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Management - Admin</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="admin-logo">Trimurti Admin</div>
+            <ul class="admin-nav">
+                <li><a href="/admin/index.html">📊 Dashboard</a></li>
+                <li><a href="/admin/courses.html" class="active">Courses</a></li>
+                <li><a href="/admin/batches.html">🎓 Batches</a></li>
+                <li><a href="/admin/students.html">👥 Students</a></li>
+                <li><a href="/admin/enrollments.html">📝 Enrollments</a></li>
+                <li><a href="/admin/reviews.html">⭐ Reviews</a></li>
+                <li><a href="/admin/sales.html">💰 Sales</a></li>
+                <li><a href="/" style="margin-top: 2rem; color: #f59e0b;">← Back to Site</a></li>
+                <li class="mobile-only" style="margin-top: auto; padding-bottom: 2rem;">
+                    <a href="#" id="mobileLogoutBtn" style="color: #ef4444;">🚪 Logout</a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Course Management</h1>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+
+            <div class="admin-content-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>All Courses</h2>
+                    <button id="addCourseBtn" class="btn btn-primary">+ Add New Course</button>
+                </div>
+
+                <div id="coursesContainer" class="table-responsive">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Course Modal -->
+    <div id="courseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Course</h3>
+                <span class="modal-close" id="closeModal">×</span>
+            </div>
+            <form id="courseForm">
+                <input type="hidden" id="courseId">
+                <div class="form-group-admin">
+                    <label for="title">Course Title *</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group-admin">
+                    <label for="description">Description</label>
+                    <textarea id="description"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group-admin" style="position: relative;">
+                        <label for="category">Category *</label>
+                        <select id="category" required>
+                            <option value="Office">MS Office</option>
+                            <option value="Tally">Tally & Accounting</option>
+                            <option value="Web">Web Design</option>
+                            <option value="Programming">Programming</option>
+                            <option value="Typing">Typing</option>
+                            <option value="custom">+ Add New Category...</option>
+                        </select>
+                        <input type="text" id="custom_category" placeholder="Type new category..."
+                            style="display: none; margin-top: 0.5rem;" />
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="price">Price (₹)</label>
+                        <input type="number" id="price" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group-admin">
+                    <label for="is_free">
+                        <input type="checkbox" id="is_free"> Make this course free
+                    </label>
+                </div>
+                <div class="form-group-admin">
+                    <label for="thumbnail">Thumbnail Image</label>
+                    <input type="file" id="thumbnail" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-primary">Save Course</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Manage Modules Modal -->
+    <div id="modulesModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header"
+                style="background: var(--pw-primary); color: white; padding: 1rem 1.5rem; border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="modulesModalTitle" style="margin: 0; color: white;">Manage Modules</h3>
+                <span class="modal-close" id="closeModulesModal"
+                    style="color: white; font-size: 1.5rem; cursor: pointer;">×</span>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <form id="addModuleForm"
+                    style="display: flex; gap: 1rem; margin-bottom: 2rem; align-items: flex-end; background: #f8fafc; padding: 1.25rem; border-radius: 0.5rem; border: 1px solid #e2e8f0;">
+                    <div class="form-group-admin" style="flex: 1; margin-bottom: 0;">
+                        <label for="newModuleTitle" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">New
+                            Module Title</label>
+                        <input type="text" id="newModuleTitle" placeholder="e.g. Introduction to Calculus" required
+                            style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.25rem;">
+                    </div>
+                    <div class="form-group-admin" style="width: 100px; margin-bottom: 0;">
+                        <label for="newModuleOrder"
+                            style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Order</label>
+                        <input type="number" id="newModuleOrder" value="1" min="1" required
+                            style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.25rem;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="height: 38px;">Add Module</button>
+                </form>
+
+                <div id="modulesListContainer">
+                    <p style="text-align: center; color: var(--text-gray); padding: 1rem;">Loading modules...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script src="/js/admin-header.js"></script>
+    <script>
+        checkAdminAccess();
+
+        const modal = document.getElementById('courseModal');
+        const closeModal = document.getElementById('closeModal');
+        const addCourseBtn = document.getElementById('addCourseBtn');
+        const courseForm = document.getElementById('courseForm');
+
+        const customCategoryInput = document.getElementById('custom_category');
+        const categorySelect = document.getElementById('category');
+
+        categorySelect.addEventListener('change', () => {
+            if (categorySelect.value === 'custom') {
+                customCategoryInput.style.display = 'block';
+                customCategoryInput.required = true;
+            } else {
+                customCategoryInput.style.display = 'none';
+                customCategoryInput.required = false;
+                customCategoryInput.value = '';
+            }
+        });
+
+        // Open modal for adding course
+        addCourseBtn.addEventListener('click', () => {
+            document.getElementById('modalTitle').textContent = 'Add New Course';
+            courseForm.reset();
+            document.getElementById('courseId').value = '';
+            categorySelect.dispatchEvent(new Event('change')); // Reset custom input visibility
+            modal.classList.add('active');
+        });
+
+        // Close modal
+        closeModal.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        // Load courses
+        async function loadCourses() {
+            try {
+                const response = await fetch(`${API_URL}/admin/courses`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayCourses(data.courses);
+                }
+            } catch (error) {
+                console.error('Error loading courses:', error);
+            }
+        }
+
+        let currentCourses = [];
+
+        function displayCourses(courses) {
+            currentCourses = courses;
+            const container = document.getElementById('coursesContainer');
+
+            if (courses.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-gray);">No courses yet</p>';
+                return;
+            }
+
+            container.innerHTML = `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Batches</th>
+              <th>Enrollments</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${courses.map(c => `
+              <tr>
+                <td><strong>${c.title}</strong></td>
+                <td><span class="badge badge-info">${c.category}</span></td>
+                <td>${c.is_free ? '<span class="badge badge-success">FREE</span>' : formatCurrency(c.price)}</td>
+                <td>${c.batch_count || 0}</td>
+                <td>${c.enrollment_count || 0}</td>
+                <td>
+                  <button class="btn btn-sm btn-primary" onclick="editCourse(${c.id})">Edit</button>
+                  <button class="btn btn-sm btn-info" onclick="openModulesModal(${c.id}, '${c.title.replace(/'/g, "\\'")}')">Modules</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteCourse(${c.id}, '${c.title.replace(/'/g, "\\'")}')">Delete</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+        }
+
+        // Module Management Logic
+        const modulesModal = document.getElementById('modulesModal');
+        const closeModulesModal = document.getElementById('closeModulesModal');
+        const modulesListContainer = document.getElementById('modulesListContainer');
+        const addModuleForm = document.getElementById('addModuleForm');
+        let activeCourseId = null;
+
+        window.openModulesModal = async function (courseId, title) {
+            activeCourseId = courseId;
+            document.getElementById('modulesModalTitle').textContent = `Manage Modules: ${title}`;
+            modulesModal.classList.add('active');
+            loadModules(courseId);
+        };
+
+        closeModulesModal.addEventListener('click', () => {
+            modulesModal.classList.remove('active');
+        });
+
+        async function loadModules(courseId) {
+            try {
+                const response = await fetch(`${API_URL}/admin/courses/${courseId}/modules`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    displayModules(data.modules);
+                }
+            } catch (error) {
+                console.error('Error loading modules:', error);
+            }
+        }
+
+        function displayModules(modules) {
+            if (modules.length === 0) {
+                modulesListContainer.innerHTML = '<p style="text-align: center; color: var(--text-gray); padding: 1rem;">No modules added yet.</p>';
+                return;
+            }
+
+            modulesListContainer.innerHTML = `
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">Order</th>
+                            <th>Module Title</th>
+                            <th style="width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${modules.map(m => `
+                            <tr>
+                                <td><input type="number" value="${m.order_index}" class="form-control-sm" style="width: 60px;" onchange="updateModuleOrder(${m.id}, this.value)"></td>
+                                <td><input type="text" value="${m.title}" class="form-control-sm" style="width: 100%;" onchange="updateModuleTitle(${m.id}, this.value)"></td>
+                                <td>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteModule(${m.id})">Remove</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        addModuleForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('newModuleTitle').value;
+            const order_index = document.getElementById('newModuleOrder').value;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/courses/${activeCourseId}/modules`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ title, order_index })
+                });
+
+                if (response.ok) {
+                    addModuleForm.reset();
+                    loadModules(activeCourseId);
+                }
+            } catch (error) {
+                console.error('Error adding module:', error);
+            }
+        });
+
+        window.updateModuleTitle = async function (moduleId, newTitle) {
+            updateModule(moduleId, { title: newTitle });
+        };
+
+        window.updateModuleOrder = async function (moduleId, newOrder) {
+            updateModule(moduleId, { order_index: parseInt(newOrder) });
+        };
+
+        async function updateModule(moduleId, updateData) {
+            try {
+                // We need the current values to not override them if we only update one field
+                // But the controller we wrote expects both title and order_index in req.body
+                // Let's refine the controller or handle it here. 
+                // For simplicity, let's find the current module in our local state if we want to be precise, 
+                // or just update both if we have them.
+
+                // Let's check the current inputs in the table for this module row
+                const row = document.querySelector(`button[onclick="deleteModule(${moduleId})"]`).closest('tr');
+                const title = row.querySelector('input[type="text"]').value;
+                const order_index = row.querySelector('input[type="number"]').value;
+
+                await fetch(`${API_URL}/admin/courses/modules/${moduleId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ title, order_index })
+                });
+            } catch (error) {
+                console.error('Error updating module:', error);
+            }
+        }
+
+        window.deleteModule = async function (moduleId) {
+            if (!confirm('Are you sure you want to remove this module?')) return;
+            try {
+                const response = await fetch(`${API_URL}/admin/courses/modules/${moduleId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    loadModules(activeCourseId);
+                }
+            } catch (error) {
+                console.error('Error deleting module:', error);
+            }
+        };
+
+        // Submit course form
+        courseForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value);
+            formData.append('description', document.getElementById('description').value);
+
+            const selectedCategory = categorySelect.value;
+            if (selectedCategory === 'custom') {
+                formData.append('category', customCategoryInput.value);
+            } else {
+                formData.append('category', selectedCategory);
+            }
+
+            formData.append('price', document.getElementById('price').value || 0);
+            formData.append('is_free', document.getElementById('is_free').checked);
+
+            const thumbnail = document.getElementById('thumbnail').files[0];
+            if (thumbnail) {
+                formData.append('thumbnail', thumbnail);
+            }
+
+            const courseId = document.getElementById('courseId').value;
+            const url = courseId ? `${API_URL}/admin/courses/${courseId}` : `${API_URL}/admin/courses`;
+            const method = courseId ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method,
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showSuccess(courseId ? 'Course updated!' : 'Course created!');
+                    modal.classList.remove('active');
+                    loadCourses();
+                } else {
+                    showError(data.error || 'Operation failed');
+                }
+            } catch (error) {
+                showError('Network error');
+            }
+        });
+
+        // Delete course
+        window.deleteCourse = async function (id, title) {
+            if (!confirm(`Delete course "${title}"? This will also delete all associated batches.`)) return;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/courses/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    showSuccess('Course deleted');
+                    loadCourses();
+                }
+            } catch (error) {
+                showError('Deletion failed');
+            }
+        }
+
+        window.editCourse = async function (id) {
+            const course = currentCourses.find(c => c.id === id);
+            if (!course) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Course';
+            document.getElementById('courseId').value = course.id;
+            document.getElementById('title').value = course.title;
+            document.getElementById('description').value = course.description || '';
+
+            // Check if the category exists in the dropdown options
+            const options = Array.from(categorySelect.options).map(opt => opt.value);
+            if (!options.includes(course.category) && course.category !== 'custom') {
+                // If it's a custom category, inject a new option so it can be selected natively
+                const newOption = new Option(course.category, course.category);
+                // Insert it right before the 'custom' option
+                categorySelect.insertBefore(newOption, categorySelect.lastElementChild);
+            }
+
+            categorySelect.value = course.category;
+            categorySelect.dispatchEvent(new Event('change')); // Refresh styling
+
+            document.getElementById('price').value = course.price;
+            document.getElementById('is_free').checked = course.is_free;
+
+            modal.classList.add('active');
+        };
+
+        loadCourses();
+    </script>
+</body>
+
+</html>

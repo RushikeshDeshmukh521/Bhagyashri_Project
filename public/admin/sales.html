@@ -1,0 +1,396 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales & Analytics - Admin</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-logo">Trimurti Admin</div>
+      <ul class="admin-nav">
+        <li><a href="/admin/index.html">📊 Dashboard</a></li>
+        <li><a href="/admin/courses.html">Courses</a></li>
+        <li><a href="/admin/batches.html">🎓 Batches</a></li>
+        <li><a href="/admin/students.html">👥 Students</a></li>
+        <li><a href="/admin/enrollments.html">📝 Enrollments</a></li>
+        <li><a href="/admin/reviews.html">⭐ Reviews</a></li>
+        <li><a href="/admin/sales.html" class="active">💰 Sales</a></li>
+        <li><a href="/" style="margin-top: 2rem; color: #f59e0b;">← Back to Site</a></li>
+        <li class="mobile-only" style="margin-top: auto; padding-bottom: 2rem;">
+          <a href="#" id="mobileLogoutBtn" style="color: #ef4444;">🚪 Logout</a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <h1>Sales & Analytics</h1>
+        <button id="logoutBtn" class="btn btn-danger">Logout</button>
+      </div>
+
+      <div id="statsContainer">
+        <div class="spinner"></div>
+      </div>
+
+      <div class="admin-content-card" style="margin-top: 2rem;">
+        <h2>Recent Orders</h2>
+        <div id="ordersContainer" class="table-responsive">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <!-- Revenue Modal -->
+  <div id="revenueModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Revenue Details</h2>
+        <span class="modal-close" onclick="closeModal('revenueModal')">&times;</span>
+      </div>
+      <div id="revenueModalContent" class="table-responsive">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Modal -->
+  <div id="ordersModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>All Orders</h2>
+        <span class="modal-close" onclick="closeModal('ordersModal')">&times;</span>
+      </div>
+      <div id="ordersModalContent">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enrollments Modal -->
+  <div id="enrollmentsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>All Enrollments</h2>
+        <span class="modal-close" onclick="closeModal('enrollmentsModal')">&times;</span>
+      </div>
+      <div id="enrollmentsModalContent">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Students Modal -->
+  <div id="studentsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Registered Students</h2>
+        <span class="modal-close" onclick="closeModal('studentsModal')">&times;</span>
+      </div>
+      <div id="studentsModalContent">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+  <script src="/js/admin-header.js"></script>
+  <script>
+    checkAdminAccess();
+
+    async function loadSalesData() {
+      try {
+        const response = await fetch(`${API_URL}/admin/sales`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          displayStats(data.stats);
+          displayOrders(data.recent_orders);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+      }
+    }
+
+    function displayStats(stats) {
+      document.getElementById('statsContainer').innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'" onclick="showRevenueDetails()">
+            <div class="stat-card-icon green">💰</div>
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value">${formatCurrency(stats.total_revenue)}</div>
+          </div>
+          <div class="stat-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'" onclick="showOrdersDetails()">
+            <div class="stat-card-icon blue">📦</div>
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value">${stats.total_orders}</div>
+          </div>
+          <div class="stat-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'" onclick="showEnrollmentsDetails()">
+            <div class="stat-card-icon yellow">✅</div>
+            <div class="stat-label">Enrollments</div>
+            <div class="stat-value">${stats.total_enrollments}</div>
+          </div>
+          <div class="stat-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'" onclick="showStudentsDetails()">
+            <div class="stat-card-icon purple">👥</div>
+            <div class="stat-label">Students</div>
+            <div class="stat-value">${stats.total_students}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function displayOrders(orders) {
+      const container = document.getElementById('ordersContainer');
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: var(--text-gray);">No orders yet</p>';
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Student</th>
+              <th>Course / Batch</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${orders.map(o => `
+              <tr>
+                <td><code>${o.order_id}</code></td>
+                <td>${o.student_name}<br><small>${o.student_email}</small></td>
+                <td>${o.course_title}<br><small>${o.batch_name}</small></td>
+                <td><strong>${formatCurrency(o.amount)}</strong></td>
+                <td>
+                  <span class="badge badge-${o.payment_status === 'completed' ? 'success' : o.payment_status === 'failed' ? 'danger' : 'warning'}">
+                    ${o.payment_status}
+                  </span>
+                </td>
+                <td>${formatDate(o.created_at)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // Modal Functions
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function (event) {
+      if (event.target.classList.contains('modal')) {
+        event.target.classList.remove('active');
+      }
+    }
+
+    async function showRevenueDetails() {
+      document.getElementById('revenueModal').classList.add('active');
+      document.getElementById('revenueModalContent').innerHTML = '<div class="spinner"></div>';
+
+      try {
+        const response = await fetch(`${API_URL}/admin/revenue-details`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          const courses = data.revenueDetails;
+          if (courses.length === 0) {
+            document.getElementById('revenueModalContent').innerHTML = '<p style="text-align: center;">No revenue data available</p>';
+            return;
+          }
+
+          document.getElementById('revenueModalContent').innerHTML = `
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Course Title</th>
+                  <th>Total Sold</th>
+                  <th>Total Revenue</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${courses.map(c => `
+                  <tr>
+                    <td>${c.course_title}</td>
+                    <td>${c.total_sold}</td>
+                    <td><strong>${formatCurrency(c.total_revenue)}</strong></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          document.getElementById('revenueModalContent').innerHTML = '<p style="color: red; text-align: center;">Failed to load data.</p>';
+        }
+      } catch (error) {
+        document.getElementById('revenueModalContent').innerHTML = '<p style="color: red; text-align: center;">Error loading data.</p>';
+      }
+    }
+
+    async function showOrdersDetails() {
+      document.getElementById('ordersModal').classList.add('active');
+      document.getElementById('ordersModalContent').innerHTML = '<div class="spinner"></div>';
+
+      try {
+        const response = await fetch(`${API_URL}/admin/orders`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          const orders = data.orders;
+          if (orders.length === 0) {
+            document.getElementById('ordersModalContent').innerHTML = '<p style="text-align: center;">No orders available</p>';
+            return;
+          }
+
+          document.getElementById('ordersModalContent').innerHTML = `
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${orders.map(o => `
+                  <tr>
+                    <td><code>${o.order_id}</code></td>
+                    <td>${o.student_name}</td>
+                    <td>${o.course_title}</td>
+                    <td><strong>${formatCurrency(o.amount)}</strong></td>
+                    <td>${formatDate(o.created_at)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          document.getElementById('ordersModalContent').innerHTML = '<p style="color: red; text-align: center;">Failed to load data.</p>';
+        }
+      } catch (error) {
+        document.getElementById('ordersModalContent').innerHTML = '<p style="color: red; text-align: center;">Error loading data.</p>';
+      }
+    }
+
+    async function showEnrollmentsDetails() {
+      document.getElementById('enrollmentsModal').classList.add('active');
+      document.getElementById('enrollmentsModalContent').innerHTML = '<div class="spinner"></div>';
+
+      try {
+        const response = await fetch(`${API_URL}/admin/enrollments`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          const enrollments = data.enrollments;
+          if (enrollments.length === 0) {
+            document.getElementById('enrollmentsModalContent').innerHTML = '<p style="text-align: center;">No enrollments available</p>';
+            return;
+          }
+
+          document.getElementById('enrollmentsModalContent').innerHTML = `
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Email</th>
+                  <th>Course / Batch</th>
+                  <th>Enrolled At</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${enrollments.map(e => `
+                  <tr>
+                    <td>${e.student_name}</td>
+                    <td><small>${e.student_email}</small></td>
+                    <td>${e.course_title}<br><small>${e.batch_name}</small></td>
+                    <td>${formatDate(e.enrolled_at)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          document.getElementById('enrollmentsModalContent').innerHTML = '<p style="color: red; text-align: center;">Failed to load data.</p>';
+        }
+      } catch (error) {
+        document.getElementById('enrollmentsModalContent').innerHTML = '<p style="color: red; text-align: center;">Error loading data.</p>';
+      }
+    }
+
+    async function showStudentsDetails() {
+      document.getElementById('studentsModal').classList.add('active');
+      document.getElementById('studentsModalContent').innerHTML = '<div class="spinner"></div>';
+
+      try {
+        const response = await fetch(`${API_URL}/admin/students`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          const students = data.students;
+          if (students.length === 0) {
+            document.getElementById('studentsModalContent').innerHTML = '<p style="text-align: center;">No students available</p>';
+            return;
+          }
+
+          document.getElementById('studentsModalContent').innerHTML = `
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Joined Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${students.map(s => `
+                  <tr>
+                    <td>${s.name}</td>
+                    <td>${s.email}</td>
+                    <td>${formatDate(s.created_at)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          document.getElementById('studentsModalContent').innerHTML = '<p style="color: red; text-align: center;">Failed to load data.</p>';
+        }
+      } catch (error) {
+        document.getElementById('studentsModalContent').innerHTML = '<p style="color: red; text-align: center;">Error loading data.</p>';
+      }
+    }
+
+    loadSalesData();
+  </script>
+</body>
+
+</html>
